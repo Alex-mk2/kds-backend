@@ -1,4 +1,5 @@
-package proyecto.kds_backend.Entities;
+package kds.backend.Entity;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -21,4 +22,8 @@ public class OrdenItem{
 
     @Column(name = "precio_unitario")
     private Double precioUnitario;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_orden", nullable = false)
+    private Orden orden;
 }

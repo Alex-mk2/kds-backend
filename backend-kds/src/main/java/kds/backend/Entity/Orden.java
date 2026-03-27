@@ -1,7 +1,8 @@
-package proyecto.kds_backend.Entities;
+package kds.backend.Entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Entity
@@ -28,5 +29,7 @@ public class Orden{
     @Column(name = "fecha_creacion")
     private LocalDateTime fechaCreacion = LocalDateTime.now();
 
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "orden")
+    private List<OrdenItem> items;
 
 }
