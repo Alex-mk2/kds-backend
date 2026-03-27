@@ -1,5 +1,6 @@
 package kds.backend.Entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -24,6 +25,6 @@ public class OrdenItem{
     private Double precioUnitario;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_orden", nullable = false)
+    @JoinColumn(name = "orden_id", nullable = false)
     private Orden orden;
 }
