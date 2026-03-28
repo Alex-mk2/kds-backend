@@ -29,6 +29,9 @@ public class Orden{
     @Column(name = "origen")
     private String origen;
 
+    @Column(name = "destino")
+    private String destino;
+
     @CreationTimestamp
     @Column(name = "fecha_creacion", updatable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();

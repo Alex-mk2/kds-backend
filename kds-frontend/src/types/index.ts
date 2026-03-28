@@ -11,6 +11,7 @@ export interface OrdenDto {
   nombreCliente: string;
   estado: string;
   origen: string;
+  destino: string;
   fechaCreacion?: string;
   items: OrdenItemDto[];
 }

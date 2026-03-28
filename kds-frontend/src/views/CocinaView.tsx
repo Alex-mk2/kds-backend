@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { OrdenDto } from '../types';
-import { obtenerOrdenes, actualizarEstadoOrden } from '../services/api'; // Imports agrupados
+import { obtenerOrdenes, actualizarEstadoOrden } from '../services/api'; 
 import { toast } from 'react-toastify';
 
 export const CocinaView = () => {
   const [ordenes, setOrdenes] = useState<OrdenDto[]>([]);
 
-  //Función que carga las órdenes desde el backend y las guarda en el estado local
+
   const cargarOrdenes = async () => {
     try {
       const data = await obtenerOrdenes();
@@ -29,23 +29,46 @@ export const CocinaView = () => {
     }
   };
 
-  useEffect(() => {
-    (async () => {
-      await cargarOrdenes();
-    })();
+  const marcarComoEntregado = async (id: number) => {
+    try {
+      await actualizarEstadoOrden(id, 'Entregado'); 
+      toast.success('¡Orden marcada como entregada!');
+      await cargarOrdenes(); 
+    } catch (error) {
+      console.error("Error actualizando el estado de la orden:", error);
+      toast.error("Error al actualizar el estado de la orden");
+    }
+  };
 
+  useEffect(() => {
+    const iniciarKDS = async () => {
+      await cargarOrdenes();
+    };
+    
+    iniciarKDS(); 
+
+    
     const intervalo = setInterval(() => {
       cargarOrdenes();
-    }, 3000);
+    }, 3000); 
+    
     
     return () => clearInterval(intervalo);
   }, []);
   
-  const enPreparacion = ordenes.filter(orden => orden.estado === 'Pendiente').sort((a, b) => (a.id || 0) - (b.id || 0)); 
-  const listos = ordenes.filter(orden => orden.estado === 'Listo').sort((a, b) => (a.id || 0) - (b.id || 0)); 
 
+  const enPreparacion = ordenes
+    .filter(orden => orden.estado === 'Pendiente')
+    .sort((a, b) => (a.id || 0) - (b.id || 0)); 
+    
+  const listos = ordenes
+    .filter(orden => orden.estado === 'Listo')
+    .sort((a, b) => (a.id || 0) - (b.id || 0)); 
+
+  
   return (
-    <div className="min-h-screen bg-bk-cream flex flex-col overflow-hidden relative">
+    <div className="min-h-screen bg-bk-cream flex flex-col overflow-hidden relative font-sans">
+      
       <img 
         src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Burger_King_2020.svg/1200px-Burger_King_2020.svg.png" 
         className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[45vh] opacity-10 pointer-events-none z-0"
@@ -53,47 +76,73 @@ export const CocinaView = () => {
       />
 
       <main className="flex-1 p-5 flex gap-5 z-10 mt-4">
-        {/* COLUMNA: EN PREPARACIÓN (ROJAS) */}
         <div className="flex-1 bg-white/50 backdrop-blur-md rounded-3xl p-4 border border-white/40 shadow-sm flex flex-col">
-          <h2 className="text-center text-3xl font-black text-bk-red uppercase tracking-tight mb-4">En Preparación</h2>
+          <h2 className="text-center text-3xl font-black text-bk-red uppercase tracking-tight mb-4 drop-shadow-sm">
+            En Preparación
+          </h2>
           
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 content-start overflow-y-auto pr-2 pb-2">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 content-start overflow-y-auto pr-2 pb-2">
             {enPreparacion.length === 0 ? (
               <p className="text-center text-gray-500 font-bold col-span-full mt-10">No hay órdenes pendientes</p>
             ) : (
               enPreparacion.map((orden) => (
                 <div 
                   key={orden.id} 
-                  onClick={() => orden.id !== undefined && marcarComoListo(orden.id)} // <-- AQUÍ ESTÁ EL CLICK AHORA
-                  className="bg-white p-4 rounded-2xl shadow-md border-t-8 border-bk-red text-center relative cursor-pointer hover:scale-105 transition-transform"
+                  onClick={() => orden.id !== undefined && marcarComoListo(orden.id)} 
+                  className="bg-white p-4 rounded-2xl shadow-md border-t-8 border-bk-red relative cursor-pointer hover:scale-105 transition-transform flex flex-col h-full"
                 >
+                  {/* Etiqueta Origen */}
                   <span className="absolute top-0 left-0 bg-bk-brown text-white text-[10px] font-bold px-2 py-1 rounded-br-lg rounded-tl-xl uppercase">
                     {orden.origen}
                   </span>
-                  <h3 className="text-5xl font-black text-bk-brown mt-3">#{orden.numeroTicket}</h3>
-                  <p className="text-xl font-black text-bk-red uppercase truncate mt-1">{orden.nombreCliente}</p>
+
+                  {/* Etiqueta Destino (Con lógica de colores) */}
+                  <span className={`absolute top-0 right-0 text-white text-[10px] font-bold px-2 py-1 rounded-bl-lg rounded-tr-xl uppercase ${orden.destino === 'LLEVAR' ? 'bg-blue-500' : 'bg-gray-400'}`}>
+                    {orden.destino || 'COMEDOR'}
+                  </span>
+
+                  {/* Cabecera Tarjeta: Número y Nombre */}
+                  <div className="text-center mt-3">
+                    <h3 className="text-5xl font-black text-bk-brown">#{orden.numeroTicket}</h3>
+                    <p className="text-xl font-black text-bk-red uppercase truncate mt-1">{orden.nombreCliente}</p>
+                  </div>
+
+                  {/* Cuerpo Tarjeta: Lista de Productos */}
+                  <div className="mt-4 pt-3 border-t-2 border-dashed border-gray-200 text-left flex-1">
+                    <ul className="space-y-2">
+                      {orden.items && orden.items.map((item, idx) => (
+                        <li key={idx} className="text-sm font-bold text-gray-700 flex gap-2 items-start">
+                          <span className="text-bk-red min-w-[20px]">{item.cantidad}x</span>
+                          <span className="leading-tight">{item.nombreProducto}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               ))
             )}
           </div>
         </div>
 
-        {/* COLUMNA: LISTOS (VERDES) */}
+
         <div className="flex-1 bg-white/50 backdrop-blur-md rounded-3xl p-4 border border-white/40 shadow-sm flex flex-col">
-          <h2 className="text-center text-3xl font-black text-bk-green uppercase tracking-tight mb-4">Listo para Retirar</h2>
+          <h2 className="text-center text-3xl font-black text-bk-green uppercase tracking-tight mb-4 drop-shadow-sm">
+            Listo para Retirar
+          </h2>
           
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 content-start overflow-y-auto pr-2 pb-2">
+          <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 content-start overflow-y-auto pr-2 pb-2">
             {listos.length === 0 ? (
               <p className="text-center text-gray-500 font-bold col-span-full mt-10">No hay órdenes listas</p>
             ) : (
               listos.map((orden) => (
                 <div 
                   key={orden.id}
-                  // Ya no hay onClick aquí, así evitamos accidentes
-                  className="bg-white p-4 rounded-2xl shadow-md border-4 border-bk-green text-center relative hover:scale-105 transition-transform"
+                  onClick={() => orden.id !== undefined && marcarComoEntregado(orden.id)}
+                  className="bg-white p-4 rounded-2xl shadow-md border-4 border-bk-green text-center relative cursor-pointer hover:scale-105 transition-transform hover:opacity-80 flex flex-col justify-center min-h-[150px]"
                 >
-                  <h3 className="text-5xl font-black text-bk-brown mt-1">#{orden.numeroTicket}</h3>
-                  <p className="text-xl font-black text-bk-green uppercase truncate mt-1">{orden.nombreCliente}</p>
+                  <h3 className="text-6xl font-black text-bk-brown mt-1 drop-shadow-sm">#{orden.numeroTicket}</h3>
+                  <p className="text-2xl font-black text-bk-green uppercase truncate mt-2">{orden.nombreCliente}</p>
+                  <span className="text-xs text-gray-400 font-bold mt-2 bg-gray-100 rounded-full px-3 py-1 self-center">Tocar para Entregar</span>
                 </div>
               ))
             )}
@@ -101,8 +150,9 @@ export const CocinaView = () => {
         </div>
       </main>
 
-      <Link to="/caja" className="absolute bottom-4 right-4 bg-black/10 text-bk-brown px-4 py-2 rounded-lg font-bold hover:bg-black/20 transition z-50">
-        💻 Ir al POS (Caja)
+      {/* BOTÓN NAVEGACIÓN (Ir al POS) */}
+      <Link to="/caja" className="absolute bottom-4 right-4 bg-black/10 text-bk-brown px-5 py-3 rounded-xl font-bold hover:bg-black/20 hover:scale-105 transition-all z-50 flex items-center gap-2">
+        <span className="text-xl">💻</span> Ir al Terminal Caja
       </Link>
     </div>
   );

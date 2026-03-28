@@ -9,6 +9,7 @@ export const Header = () => {
   const [numero, setNumero] = useState('');
   const [nombre, setNombre] = useState('');
   const [origen, setOrigen] = useState('LOCAL'); 
+  const [destino, setDestino] = useState('COMEDOR');
 
   const handleAñadir = async () => {
     if (!numero || !nombre) {
@@ -27,6 +28,7 @@ export const Header = () => {
       nombreCliente: nombre,
       estado: 'Pendiente',
       origen: origen,
+      destino: destino,
       items: [
         {
           nombreProducto: 'Whopper Veggie',
@@ -95,8 +97,18 @@ export const Header = () => {
 
         {/* SELECTOR DESTINO (Visual por ahora) */}
         <div className="flex gap-1 bg-black/20 p-1 rounded-xl">
-          <button className="px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown opacity-60 hover:opacity-100">COMEDOR</button>
-          <button className="px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown opacity-60 hover:opacity-100">LLEVAR</button>
+          <button 
+            onClick={() => setDestino('COMEDOR')}
+            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown ${destino === 'COMEDOR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
+          >
+            COMEDOR
+          </button>
+          <button 
+            onClick={() => setDestino('LLEVAR')}
+            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown ${destino === 'LLEVAR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
+          >
+            LLEVAR
+          </button>
         </div>
 
         {/* BOTÓN AÑADIR (CONECTADO AL CLICK) */}

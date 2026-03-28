@@ -27,6 +27,7 @@ public class OrdenMapper {
         dto.setEstado(orden.getEstado());
         dto.setOrigen(orden.getOrigen());
         dto.setFechaCreacion(orden.getFechaCreacion());
+        dto.setDestino(orden.getDestino());
 
         if(orden.getItems() != null) {
             dto.setItems(ordenItemMapper.toDtoList(orden.getItems()));
@@ -46,7 +47,8 @@ public class OrdenMapper {
         entity.setNombreCliente(ordenDto.getNombreCliente());
         entity.setEstado(ordenDto.getEstado());
         entity.setOrigen(ordenDto.getOrigen());
-        if(ordenDto.getItems() != null) {
+        entity.setDestino(ordenDto.getDestino());
+        if(ordenDto.getItems() != null){
             List<OrdenItem> items = ordenDto.getItems().stream()
                     .map(ordenItemMapper::toEntity)
                     .toList();

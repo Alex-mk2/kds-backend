@@ -13,6 +13,7 @@ public class OrdenDto {
     private String nombreCliente;
     private String estado;
     private String origen;
+    private String destino;
     private LocalDateTime fechaCreacion;
     List<OrdenItemDto> items;
 }
