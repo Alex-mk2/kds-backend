@@ -7,7 +7,8 @@ import type { OrdenDto } from '../types';
 
 
 //Comunicacion con la api de Spring Boot para crear ordenes nuevas desde el frontend
-const API_URL = 'http://localhost:8090/api/v1/ordenes'; 
+const BASE_URL = import.meta.env.VITE_API_URL;
+const API_URL = `${BASE_URL}/ordenes`;
 
 
 export const crearOrden = async (orden: OrdenDto): Promise<OrdenDto> => {

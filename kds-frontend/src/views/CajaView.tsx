@@ -68,7 +68,8 @@ export const CajaView = () => {
       vaciarCarrito();
     } catch (error) {
       console.error(error);
-      toast.error("Error al enviar la orden al servidor.");
+      const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
+      toast.error(`Error de red: ${errorMessage}`);
     }
   };
 
