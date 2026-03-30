@@ -4,6 +4,8 @@ import type { OrdenDto } from '../types';
 import { obtenerOrdenes, actualizarEstadoOrden } from '../services/api'; 
 import { toast } from 'react-toastify';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 export const CocinaView = () => {
   const [ordenes, setOrdenes] = useState<OrdenDto[]>([]);
@@ -49,11 +51,40 @@ export const CocinaView = () => {
     
     iniciarKDS(); 
 
-    const intervalo = setInterval(() => {
-      cargarOrdenes();
-    }, 3000); 
+    //Inicio del WebSocket para recibir actualizaciones en tiempo real desde Spring Boot
+    const baseUrl = import.meta.env.VITE_API_URL.replace('/api/v1', '');
+    const socketUrl = `${baseUrl}/kds-websocket`;
+
+
+    //Configuración del cliente STOMP para conectarse al WebSocket de Spring Boot
+    const stompClient = new Client({
+      webSocketFactory: () => new SockJS(socketUrl),
+      debug: (str) => console.log(str),
+      onConnect: () => {
+        console.log('¡Conectado al túnel de Spring Boot! ⚡');
+        stompClient.subscribe('/topic/ordenes', (mensaje) => {
+          const ordenActualizada = JSON.parse(mensaje.body);
+          setOrdenes((ordenesActuales) => {
+            const existe = ordenesActuales.find(o => o.id === ordenActualizada.id);
+            if (existe) {
+              return ordenesActuales.map(o => 
+                o.id === ordenActualizada.id ? ordenActualizada : o
+              );
+            }
+            return [...ordenesActuales, ordenActualizada];
+          });
+        });
+      },
+      onStompError: (frame) => {
+        console.error('Error de Broker:', frame.headers['message']);
+      }
+    });
+    stompClient.activate();
+
     
-    return () => clearInterval(intervalo);
+    return () => {
+      stompClient.deactivate();
+    };
   }, []);
 
   const enPreparacion = ordenes

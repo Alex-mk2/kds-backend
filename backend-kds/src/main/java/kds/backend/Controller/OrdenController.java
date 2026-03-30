@@ -5,6 +5,7 @@ import kds.backend.Entity.Orden;
 import kds.backend.Services.OrdenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -16,10 +17,12 @@ public class OrdenController {
 
     private final OrdenService ordenService;
     private final OrdenMapper mapper;
+    private final SimpMessagingTemplate messagingTemplate;
 
-    public OrdenController(OrdenService ordenService, OrdenMapper mapper) {
+    public OrdenController(OrdenService ordenService, OrdenMapper mapper, SimpMessagingTemplate messagingTemplate) {
         this.ordenService = ordenService;
         this.mapper = mapper;
+        this.messagingTemplate = messagingTemplate;
     }
 
     @PostMapping
@@ -29,6 +32,10 @@ public class OrdenController {
             orden.setEstado("Pendiente");
         }
         Orden nuevaOrden = ordenService.crearOrden(orden);
+        OrdenDto ordenCreadaDto = mapper.toDto(nuevaOrden);
+
+        //Enviar la nueva orden a través de WebSocket
+        messagingTemplate.convertAndSend("/topic/ordenes", ordenCreadaDto);
         return new ResponseEntity<>(mapper.toDto(nuevaOrden), HttpStatus.CREATED);
     }
 
@@ -48,6 +55,8 @@ public class OrdenController {
     @PutMapping("/{id}/estado")
     public ResponseEntity<OrdenDto> actualizarEstadoOrden(@PathVariable Long id, @RequestParam String nuevoEstado) {
         Orden ordenActualizada = ordenService.actualizarEstadoOrden(id, nuevoEstado);
+        OrdenDto ordenActualizadaDto = mapper.toDto(ordenActualizada);
+        messagingTemplate.convertAndSend("/topic/ordenes", ordenActualizadaDto);
         return new ResponseEntity<>(mapper.toDto(ordenActualizada), HttpStatus.OK);
     }
 
