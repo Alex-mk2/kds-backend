@@ -1,36 +1,73 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { obtenerOrdenes } from '../services/api'; 
 import type { OrdenDto } from '../types';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
+
 
 export const PantallaClienteView = () => {
   const [ordenes, setOrdenes] = useState<OrdenDto[]>([]);
+  const navigate = useNavigate(); 
 
-  const cargarOrdenes = async () => {
-    try {
-      const data = await obtenerOrdenes();
-      setOrdenes(data);
-    } catch (error) {
-      console.error("Error consultando al backend:", error);
-    }
+
+  const reproducirSonido = () => {
+    const audio = new Audio('https://actions.google.com/sounds/v1/alarms/ding_dong.ogg');
+    audio.play().catch(e => console.log('El navegador bloqueó el audio automático', e));
   };
 
+
   useEffect(() => {
-    const iniciarKDS = async () => {
-      await cargarOrdenes();
+    const cargarOrdenes = async () => {
+      try {
+        const data = await obtenerOrdenes();
+        setOrdenes(data);
+      } catch (error) {
+        console.error("Error consultando al backend:", error);
+      }
     };
+    cargarOrdenes();
 
-    iniciarKDS();
-
-
-    const intervalo = setInterval(() => {
-      cargarOrdenes();
-    }, 3000); 
     
-    return () => clearInterval(intervalo);
-  }, []);
+    const baseUrl = import.meta.env.VITE_API_URL.replace('/api/v1', '');
+    const socketUrl = `${baseUrl}/kds-websocket`;
+
+
+    const stompClient = new Client({
+      webSocketFactory: () => new SockJS(socketUrl),
+      debug: (str) => console.log(str),
+      onConnect: () => {
+        console.log('¡Conectado al túnel de Spring Boot! ⚡');
+        
+        stompClient.subscribe('/topic/ordenes', (mensaje) => {
+          const ordenActualizada = JSON.parse(mensaje.body);
+          setOrdenes((ordenesActuales) => {
+            const existe = ordenesActuales.find(o => o.id === ordenActualizada.id);
+            
+            
+            if(ordenActualizada.estado === 'Listo' && (!existe || existe.estado !== 'Listo')) {
+              reproducirSonido();
+            }
+
+            if (existe) {
+              return ordenesActuales.map(o => 
+                o.id === ordenActualizada.id ? ordenActualizada : o
+              );
+            }
+            return [...ordenesActuales, ordenActualizada];
+          });
+        });
+      }
+    });
+    stompClient.activate();
+
+    
+    return () => {
+      stompClient.deactivate();
+    };
+  }, []); 
 
   
-
   const enPreparacion = ordenes
     .filter(orden => orden.estado === 'Pendiente')
     .sort((a, b) => (a.id || 0) - (b.id || 0)); 
@@ -38,18 +75,29 @@ export const PantallaClienteView = () => {
 
   const listos = ordenes
     .filter(orden => orden.estado === 'Listo')
-    .sort((a, b) => (a.id || 0) - (b.id || 0)); 
+    .sort((a, b) => (b.id || 0) - (a.id || 0)); 
 
+    
   return (
-    <div className="min-h-screen bg-black flex flex-col font-sans overflow-hidden">
+    <div className="min-h-screen bg-black flex flex-col font-sans overflow-hidden relative">
       
       {/* HEADER GIGANTE */}
       <header className="bg-bk-brown py-4 px-8 shadow-2xl z-10 flex justify-between items-center border-b-8 border-bk-red">
         <h1 className="text-white text-4xl md:text-5xl font-black uppercase tracking-widest flex items-center gap-4">
           <span className="text-5xl">🍔</span> Pantalla de Turnos
         </h1>
-        <div className="text-white/50 font-bold text-xl uppercase tracking-widest">
-          Burger KDS
+        
+        {/* BOTÓN SECRETO (Logo del restaurante) */}
+        <div 
+          onClick={() => navigate('/')}
+          className="cursor-pointer opacity-30 hover:opacity-100 transition-opacity"
+          title="Volver al Selector"
+        >
+          <img 
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Burger_King_2020.svg/120px-Burger_King_2020.svg.png" 
+            alt="BK Logo" 
+            className="h-10 grayscale hover:grayscale-0"
+          />
         </div>
       </header>
 
