@@ -48,6 +48,7 @@ public class OrdenMapper {
         entity.setEstado(ordenDto.getEstado());
         entity.setOrigen(ordenDto.getOrigen());
         entity.setDestino(ordenDto.getDestino());
+        entity.setFechaCreacion(ordenDto.getFechaCreacion());
         if(ordenDto.getItems() != null){
             List<OrdenItem> items = ordenDto.getItems().stream()
                     .map(ordenItemMapper::toEntity)

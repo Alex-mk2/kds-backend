@@ -1,5 +1,6 @@
 import type { OrdenDto } from '../types';
 
+
 //Esto le dice al compilador de TypeScript que el archivo es un módulo, 
 //lo que permite la importación y exportación de funciones, clases, interfaces, etc. 
 //Sin esta declaración, el archivo se trataría como un script global, 
@@ -58,3 +59,17 @@ export const actualizarEstadoOrden = async (id: number, nuevoEstado: string): Pr
 
     return await response.json();
 }
+
+
+export const realizarCierreCaja = async (): Promise<void> => {
+  const response = await fetch(`${API_URL}/cierre`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error('Error al realizar cierre de caja en el servidor');
+  }
+};

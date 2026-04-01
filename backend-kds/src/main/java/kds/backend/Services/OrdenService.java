@@ -1,4 +1,5 @@
 package kds.backend.Services;
+import jakarta.transaction.Transactional;
 import kds.backend.Entity.Orden;
 import kds.backend.Respository.OrdenRepository;
 import org.springframework.stereotype.Service;
@@ -34,5 +35,14 @@ public class OrdenService{
         Orden orden = obtenerOrdenPorId(id);
         orden.setEstado(nuevoEstado);
         return ordenRepository.save(orden);
+    }
+
+    @Transactional
+    public void cierreCaja() {
+        List<Orden> ordenesPendientes = ordenRepository.findByEstado("Archivado");
+        for (Orden orden : ordenesPendientes) {
+            orden.setEstado("Archivado");
+        }
+        ordenRepository.saveAll(ordenesPendientes);
     }
 }

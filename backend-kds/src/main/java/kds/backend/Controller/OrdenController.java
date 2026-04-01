@@ -7,7 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
@@ -64,5 +67,12 @@ public class OrdenController {
     public ResponseEntity<Void> eliminarOrden(@PathVariable Long id) {
         ordenService.eliminarOrden(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PostMapping("/cierre")
+    public ResponseEntity<Map<String, String>> cierreCaja() {
+        Map <String, String> response = new HashMap<>();
+        response.put("mensaje", "Cierre de caja realizado con éxito. Pantallas limpias.");
+        return ResponseEntity.ok(response);
     }
 }

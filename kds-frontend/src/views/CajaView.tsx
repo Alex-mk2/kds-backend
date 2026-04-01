@@ -69,7 +69,7 @@ export const CajaView = () => {
 
     try {
       const ordenGuardada = await crearOrden(nuevaOrden);
-      toast.success(`¡Ticket #${ordenGuardada.numeroTicket} enviado a cocina con éxito! 🚀`);
+      toast.success(`¡Ticket #${ordenGuardada.numeroTicket} enviado a cocina con éxito!`);
       setNumero('');
       setNombre('');
       vaciarCarrito();
