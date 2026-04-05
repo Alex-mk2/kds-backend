@@ -55,7 +55,6 @@ export const Header = () => {
   return (
     <header className="bg-bk-brown px-5 py-3 flex justify-between items-center shadow-md z-50 relative">
       <div className="flex gap-2 items-center">
-        {/* INPUT NÚMERO */}
         <input 
           type="number" 
           placeholder="N°" 
@@ -64,7 +63,7 @@ export const Header = () => {
           className="p-3 rounded-lg border-none w-24 text-lg font-bold outline-none"
         />
         
-        {/* INPUT NOMBRE */}
+        
         <input 
           type="text" 
           placeholder="Nombre" 
@@ -73,7 +72,7 @@ export const Header = () => {
           className="p-3 rounded-lg border-none w-32 text-lg font-bold outline-none"
         />
         
-        {/* SELECTOR DE ORIGEN */}
+        
         <div className="flex gap-1 bg-black/20 p-1 rounded-xl">
           <button 
             onClick={() => setOrigen('LOCAL')}
@@ -95,7 +94,7 @@ export const Header = () => {
           </button>
         </div>
 
-        {/* SELECTOR DESTINO (Visual por ahora) */}
+        
         <div className="flex gap-1 bg-black/20 p-1 rounded-xl">
           <button 
             onClick={() => setDestino('COMEDOR')}
@@ -111,7 +110,7 @@ export const Header = () => {
           </button>
         </div>
 
-        {/* BOTÓN AÑADIR (CONECTADO AL CLICK) */}
+        
         <button 
           onClick={handleAñadir}
           className="bg-bk-green text-white px-5 py-3 rounded-lg font-black tracking-wide hover:scale-105 transition-transform"

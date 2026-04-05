@@ -1,4 +1,4 @@
-import type { OrdenDto } from '../types';
+import type { OrdenDto, Producto } from '../types';
 
 
 //Esto le dice al compilador de TypeScript que el archivo es un módulo, 
@@ -72,4 +72,13 @@ export const realizarCierreCaja = async (): Promise<void> => {
   if (!response.ok) {
     throw new Error('Error al realizar cierre de caja en el servidor');
   }
+};
+
+export const obtenerProductos = async (): Promise<Producto[]> => {
+  const response = await fetch(`${BASE_URL}/productos`);
+
+  if (!response.ok) {
+    throw new Error('Error al obtener los productos del servidor');
+  }
+  return await response.json();
 };

@@ -15,3 +15,10 @@ export interface OrdenDto {
   fechaCreacion?: string;
   items: OrdenItemDto[];
 }
+
+export interface Producto {
+  id: number;
+  nombre: string;
+  precio: number;
+  categoria: string;
+}

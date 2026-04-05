@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { obtenerOrdenes } from '../services/api';
 import type { OrdenDto } from '../types';
 import { realizarCierreCaja } from '../services/api';
+import * as XLSX from 'xlsx';
 
 export const DashboardView = () => {
   const navigate = useNavigate();
@@ -21,6 +22,28 @@ export const DashboardView = () => {
     } finally {
       setCargando(false);
     }
+  };
+
+  const exportarExcel = () => {
+    if(ordenes.length === 0) {
+      toast.info("No hay datos para exportar");
+      return;
+    }
+    const worksheetData = ordenes.map(orden => ({
+      Ticket: orden.numeroTicket,
+      Cliente: orden.nombreCliente,
+      Estado: orden.estado,
+      Total: orden.items?.reduce((sum, item) => sum + (item.precioUnitario * item.cantidad), 0) || 0,
+      Hora: orden.fechaCreacion ? new Date(orden.fechaCreacion).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '--:--'
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Reporte de Ventas");
+    XLSX.writeFile(workbook, `Dashboard_Ordenes_${new Date().toISOString().slice(0,10)}.xlsx`);
+    const fechaHoy = new Date().toLocaleDateString().replace(/\//g, '-');
+    XLSX.writeFile(workbook, `Reporte_Ventas_${fechaHoy}.xlsx`);
+    toast.success("Reporte exportado exitosamente");
   };
 
   useEffect(() => {
@@ -76,6 +99,9 @@ export const DashboardView = () => {
           </h1>
         </div>
         <div className="flex gap-4 items-center">
+          <button onClick={exportarExcel} className="bg-bk-red hover:bg-red-700 px-4 py-2 rounded-lg font-bold text-sm transition-colors text-white">
+            📊 Exportar Excel
+          </button>
           <button onClick={cargarDatos} className="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg font-bold text-sm transition-colors border border-gray-700">
             🔄 Refrescar
           </button>

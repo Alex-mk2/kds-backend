@@ -1,17 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { OrdenDto, OrdenItemDto } from '../types';
-import { crearOrden } from '../services/api';
+import type { OrdenDto, OrdenItemDto, Producto } from '../types';
+import { crearOrden, obtenerProductos } from '../services/api';
 import { toast } from 'react-toastify';
-
-const MENU = [
-  { id: 1, nombre: 'Whopper Clásica', precio: 5990 },
-  { id: 2, nombre: 'Whopper Veggie', precio: 6490 },
-  { id: 3, nombre: 'Papas Fritas Grandes', precio: 2500 },
-  { id: 4, nombre: 'Aros de Cebolla', precio: 2800 },
-  { id: 5, nombre: 'Bebida Coca-Cola', precio: 1900 },
-  { id: 6, nombre: 'Helado Sundae', precio: 1500 },
-];
 
 export const CajaView = () => {
   const navigate = useNavigate();
@@ -19,11 +10,36 @@ export const CajaView = () => {
   const [nombre, setNombre] = useState('');
   const [origen, setOrigen] = useState('LOCAL');
   const [destino, setDestino] = useState('COMEDOR');
-  
   const [carrito, setCarrito] = useState<OrdenItemDto[]>([]);
-  const [enviando, setEnviando] = useState(false); // Estado para prevenir doble envío
+  const [enviando, setEnviando] = useState(false);
+  const [menu, setMenu] = useState<Producto[]>([]);
+  const [cargandoMenu, setCargandoMenu] = useState(true);
+  const [categoriaActiva, setCategoriaActiva] = useState('Todas');
 
-  const agregarAlCarrito = (producto: typeof MENU[0]) => {
+
+  useEffect(() => {
+    const cargarMenu = async () => {
+      try {
+        const productosDB = await obtenerProductos();
+        setMenu(productosDB);
+      } catch (error) {
+        console.error("Error al cargar el menú:", error);
+        toast.error("Error al cargar el menú desde el servidor.");
+      } finally {
+        setCargandoMenu(false);
+      }
+    };
+    cargarMenu();
+  }, []);
+
+  
+  const categoriasUnicas = ['Todas', ...Array.from(new Set(menu.map(p => p.categoria)))];
+  const menuFiltrado = categoriaActiva === 'Todas' 
+    ? menu 
+    : menu.filter(p => p.categoria === categoriaActiva);
+
+  
+  const agregarAlCarrito = (producto: Producto) => {
     const itemExistente = carrito.find(item => item.nombreProducto === producto.nombre);
     if (itemExistente) {
       setCarrito(carrito.map(item => 
@@ -85,7 +101,7 @@ export const CajaView = () => {
   return (
     <div className="min-h-screen bg-bk-cream flex flex-col font-sans selection:bg-bk-red selection:text-white">
       
-      {/* HEADER POS CON BOTÓN SECRETO */}
+      
       <header className="bg-bk-brown px-6 py-3 flex justify-between items-center shadow-lg z-20 border-b-4 border-bk-red">
         <div className="flex items-center gap-4">
           <div 
@@ -110,33 +126,54 @@ export const CajaView = () => {
 
       <main className="flex-1 flex flex-col lg:flex-row p-4 gap-4 overflow-hidden overflow-y-auto lg:overflow-y-hidden">
         
-        {/* LADO IZQUIERDO: EL MENÚ GRID TÁCTIL (70%) */}
+        
         <div className="w-full lg:w-[65%] bg-white rounded-2xl shadow-md p-5 flex flex-col min-h-[400px] lg:min-h-0 border border-gray-100">
           <div className="flex justify-between items-end mb-4 border-b-2 border-gray-100 pb-2">
             <h2 className="text-2xl font-black text-bk-brown uppercase tracking-tight">Menú de Productos</h2>
-            <span className="text-sm font-bold text-gray-400 uppercase">Selección Rápida</span>
           </div>
+          
+          
+          {!cargandoMenu && (
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-2 custom-scrollbar">
+              {categoriasUnicas.map(categoria => (
+                <button
+                  key={categoria}
+                  onClick={() => setCategoriaActiva(categoria)}
+                  className={`px-4 py-2 rounded-full font-bold text-sm transition-colors whitespace-nowrap border-2 
+                    ${categoriaActiva === categoria 
+                      ? 'bg-bk-red text-white border-bk-red' 
+                      : 'bg-white text-gray-500 border-gray-200 hover:border-bk-red hover:text-bk-red'}`}
+                >
+                  {categoria}
+                </button>
+              ))}
+            </div>
+          )}
+          
           
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 overflow-y-auto pr-2 pb-2 custom-scrollbar">
-            {MENU.map(prod => (
-              <button 
-                key={prod.id} 
-                onClick={() => agregarAlCarrito(prod)}
-                className="bg-white border-2 border-gray-200 hover:border-bk-red hover:bg-red-50 rounded-2xl p-4 text-center transition-all active:scale-95 shadow-sm hover:shadow-md flex flex-col justify-center min-h-[130px] group"
-              >
-                <h3 className="font-black text-gray-700 group-hover:text-bk-brown text-lg leading-tight">{prod.nombre}</h3>
-                <p className="bg-gray-100 group-hover:bg-white text-gray-600 font-black mt-3 px-3 py-1 rounded-full text-sm self-center border border-gray-200">
-                  ${prod.precio}
-                </p>
-              </button>
-            ))}
+            {cargandoMenu ? (
+              <div className="col-span-full text-center text-gray-400 font-bold py-10">
+                Cargando menú desde el servidor... 🍔
+              </div>
+            ) : (
+              menuFiltrado.map(prod => (
+                <button 
+                  key={prod.id} 
+                  onClick={() => agregarAlCarrito(prod)}
+                  className="bg-white border-2 border-gray-200 hover:border-bk-red hover:bg-red-50 rounded-2xl p-4 text-center transition-all active:scale-95 shadow-sm hover:shadow-md flex flex-col justify-center min-h-[130px] group"
+                >
+                  <h3 className="font-black text-gray-700 group-hover:text-bk-brown text-lg leading-tight">{prod.nombre}</h3>
+                  <p className="bg-gray-100 group-hover:bg-white text-gray-600 font-black mt-3 px-3 py-1 rounded-full text-sm self-center border border-gray-200">
+                    ${prod.precio}
+                  </p>
+                </button>
+              ))
+            )}
           </div>
         </div>
-
-        {/* LADO DERECHO: LA BOLETA VIRTUAL (35%) */}
         <div className="w-full lg:w-[35%] bg-white rounded-2xl shadow-xl flex flex-col border border-gray-200 overflow-hidden lg:h-full relative">
           
-          {/* Cabecera del Ticket */}
           <div className="p-4 bg-gray-50 border-b-2 border-dashed border-gray-300 z-10">
             <h2 className="text-center text-lg font-black text-gray-800 uppercase tracking-widest mb-4">
               Ticket de Orden
@@ -159,7 +196,6 @@ export const CajaView = () => {
             </div>
           </div>
 
-          {/* Lista de Productos (Cuerpo del Ticket) */}
           <div className="flex-1 p-4 overflow-y-auto bg-[#fafafa]">
             {carrito.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center opacity-40">
@@ -181,7 +217,6 @@ export const CajaView = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-black text-gray-700">${item.precioUnitario * item.cantidad}</span>
-                      {/* Botón para quitar item */}
                       <button 
                         onClick={() => quitarDelCarrito(item.nombreProducto)}
                         className="text-gray-300 hover:text-red-500 transition-colors bg-gray-50 hover:bg-red-50 rounded p-1 opacity-0 group-hover:opacity-100"
@@ -196,7 +231,6 @@ export const CajaView = () => {
             )}
           </div>
 
-          {/* Zona de Cobro */}
           <div className="p-5 bg-white border-t-2 border-dashed border-gray-300 shadow-[0_-10px_15px_-5px_rgba(0,0,0,0.05)]">
             <div className="flex justify-between items-end mb-4">
               <span className="text-sm font-black text-gray-400 uppercase tracking-widest">Total a pagar</span>
