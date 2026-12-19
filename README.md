@@ -1,60 +1,74 @@
-# Kitchen Display System (KDS) & POS Simulator
+# KDS & POS: pedidos en tiempo real con Spring Boot, React y WebSockets
 
----
+Simulador del flujo de un restaurante de comida rápida: la **caja (POS)** toma pedidos, la **cocina (KDS, Kitchen Display System)** los ve al instante y la **pantalla del cliente** avisa cuando están listos. Las pantallas se sincronizan por **WebSockets (STOMP sobre SockJS)**, sin recargar ni consultar cada cierto tiempo.
 
-## 1. Descripción General
-Este proyecto es una solución Full Stack que simula el ecosistema tecnológico de un restaurante de comida rápida. Está compuesto por un Terminal de Punto de Venta (POS) para la toma de pedidos y un Sistema de Visualización de Cocina (KDS) para la gestión del flujo de trabajo de los cocineros.
+Es un proyecto personal de práctica full stack. El menú de ejemplo es ficticio y se carga solo al iniciar.
 
-El sistema garantiza la persistencia de datos, la gestión de estados en tiempo real mediante técnicas de polling y la aplicación de reglas de negocio estrictas, como el procesamiento en formato FIFO (First In, First Out).
+## Cómo funciona
 
----
+```
+Caja (POS) ──POST /api/v1/ordenes──▶ Backend Spring Boot ──▶ MySQL
+                                          │
+                                          └── publica en /topic/ordenes (WebSocket)
+                                                   ├──▶ Cocina (KDS)
+                                                   └──▶ Pantalla del cliente
+```
 
-## 2. Arquitectura del Sistema
-El proyecto sigue una arquitectura cliente-servidor tradicional, separando claramente las responsabilidades:
+1. En `/caja` se arma el pedido (productos, cantidades, origen `LOCAL` o `APP`, destino `COMEDOR` o `LLEVAR`). El backend lo guarda como **Pendiente** y lo publica en el canal `/topic/ordenes`.
+2. En `/cocina` la orden aparece en vivo; al terminarla pasa a **Listo**.
+3. En `/pantalla` el cliente ve el estado en tiempo real y suena un aviso cuando su orden queda **Listo**.
+4. Al **Entregado**, la orden suma al panel de `/admin` (ventas, tickets completados y en proceso), que permite exportar un **reporte de ventas a Excel**.
 
-- **Frontend (Cliente):** Aplicación Single Page Application (SPA) responsable de la interfaz de usuario, la validación de entrada de datos y la comunicación periódica con el servidor.
-- **Backend (Servidor):** API RESTful que centraliza la lógica de negocio, gestiona el ciclo de vida de cada ticket de orden y maneja las transformaciones de datos utilizando el patrón DTO.
-- **Base de Datos:** Sistema relacional para garantizar la integridad referencial entre las órdenes y sus respectivos ítems.
+## Stack
 
----
+| Capa | Tecnología |
+|---|---|
+| Backend | Java · Spring Boot · Spring Web · Spring Data JPA (Hibernate) · Spring WebSocket (STOMP) · MySQL · patrón DTO con mappers |
+| Frontend | React 18 · TypeScript · Vite · Tailwind CSS · React Router · Axios · `@stomp/stompjs` + SockJS · SheetJS (exportación a Excel) |
+| Móvil | Capacitor: el mismo frontend empaquetado como app Android |
 
-## 3. Tecnologías Utilizadas
+## API
 
-### Frontend
-- Framework: React 18
-- Lenguaje: TypeScript
-- Estilos: Tailwind CSS
-- Enrutamiento: React Router DOM
-- Herramienta de Construcción: Vite
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST · GET | `/api/v1/ordenes` | Crear una orden (notifica por WebSocket) · listar |
+| GET · DELETE | `/api/v1/ordenes/{id}` | Obtener · eliminar |
+| PUT | `/api/v1/ordenes/{id}/estado` | Cambiar el estado de la orden (notifica por WebSocket) |
+| POST · GET | `/api/v1/ordenes/{ordenId}/items` | Agregar un ítem · listar los ítems de la orden |
+| GET · PUT · DELETE | `/api/v1/ordenes/{ordenId}/items/{itemId}` | Obtener · modificar · eliminar un ítem |
+| GET | `/api/v1/productos` | Menú |
+| WebSocket | `/kds-websocket` | Endpoint STOMP; los clientes se suscriben a `/topic/ordenes` |
 
-### Backend
-- Framework: Spring Boot (Java)
-- Acceso a Datos: Spring Data JPA / Hibernate
-- Base de Datos: MySQL
-- Patrones de Diseño: DTO, Repository, Controller-Service
+## Cómo ejecutarlo
 
----
+Requisitos: JDK 17 o superior, Node 18 o superior y MySQL con una base `sistema_kds`.
 
-## 4. Funcionalidades Principales
+**Backend** (puerto 8090):
 
-### Terminal POS Interactivo
-- Selección dinámica de productos mediante un catálogo en pantalla.
-- Gestión de estado local para el carrito de compras (cálculo de totales).
-- Asignación de variables logísticas por ticket (Origen y Destino).
+```bash
+cd backend-kds
+export DB_PASSWORD=<tu contraseña de MySQL>
+# opcionales: DB_URL (por defecto jdbc:mysql://localhost:3306/sistema_kds) y DB_USERNAME (por defecto root)
+./mvnw spring-boot:run
+```
 
-### Monitor KDS (Cocina)
-- Sincronización automatizada con el servidor (Polling).
-- Segmentación de órdenes en columnas de flujo de trabajo ("En Preparación" y "Listo").
-- Desglose detallado de ítems por orden.
+**Frontend** (Vite):
 
----
+```bash
+cd kds-frontend
+echo "VITE_API_URL=http://localhost:8090/api/v1" > .env
+npm install
+npm run dev
+```
 
-## 5. Instrucciones de Ejecución
+Rutas: `/` (selector) · `/caja` · `/cocina` · `/pantalla` · `/admin`.
 
-### Backend (Spring Boot)
-1. Configurar las credenciales de la base de datos en `application.properties`:
-   ```properties
-   spring.datasource.url=jdbc:mysql
-   spring.datasource.username
-   spring.datasource.password
-   spring.jpa.hibernate.ddl-auto
+## Limitaciones conocidas
+
+Es un prototipo: no está pensado para producción.
+
+- **Sin autenticación.** Ninguna ruta de la API ni de las pantallas pide login, y el endpoint WebSocket acepta cualquier origen (`setAllowedOriginPatterns("*")`).
+- **El esquema se recrea al iniciar** (`ddl-auto=create`): cada arranque borra los datos.
+- **El cierre de caja está incompleto:** `POST /api/v1/ordenes/cierre` responde con éxito, pero todavía no archiva las órdenes.
+- **Pruebas mínimas:** solo la prueba de arranque del contexto de Spring; falta cubrir servicios y controladores.
+- El broker de mensajes es el simple, en memoria: no escala a varias instancias.
