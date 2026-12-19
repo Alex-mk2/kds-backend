@@ -24,7 +24,7 @@ Caja (POS) ──POST /api/v1/ordenes──▶ Backend Spring Boot ──▶ MyS
 | Capa | Tecnología |
 |---|---|
 | Backend | Java · Spring Boot · Spring Web · Spring Data JPA (Hibernate) · Spring WebSocket (STOMP) · MySQL · patrón DTO con mappers |
-| Frontend | React 18 · TypeScript · Vite · Tailwind CSS · React Router · Axios · `@stomp/stompjs` + SockJS · SheetJS (exportación a Excel) |
+| Frontend | React 19 · TypeScript · Vite · Tailwind CSS · React Router · Axios · `@stomp/stompjs` + SockJS · SheetJS (exportación a Excel) |
 | Móvil | Capacitor: el mismo frontend empaquetado como app Android |
 
 ## API
@@ -41,7 +41,7 @@ Caja (POS) ──POST /api/v1/ordenes──▶ Backend Spring Boot ──▶ MyS
 
 ## Cómo ejecutarlo
 
-Requisitos: JDK 17 o superior, Node 18 o superior y MySQL con una base `sistema_kds`.
+Requisitos: JDK 17 o superior, una versión reciente de Node.js y MySQL con una base `sistema_kds`.
 
 **Backend** (puerto 8090):
 
