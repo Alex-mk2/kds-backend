@@ -76,19 +76,16 @@ export const DashboardView = () => {
       <header className="bg-gray-900 text-white px-4 md:px-6 py-4 flex flex-col md:flex-row justify-between items-center shadow-md z-10 gap-4">
         <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
           <div onClick={() => navigate('/')} className="cursor-pointer opacity-80 hover:opacity-100">
-            <img 
-              src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Burger_King_2020.svg/120px-Burger_King_2020.svg.png" 
-              className="h-8 md:h-10" alt="Logo" 
-            />
+            <span role="img" aria-label="Logo" className="text-3xl leading-none">🍔</span>
           </div>
           <h1 className="text-lg md:text-xl font-black tracking-widest uppercase">
-            Admin <span className="text-bk-red">Dashboard</span>
+            Admin <span className="text-brand-red">Dashboard</span>
           </h1>
         </div>
         
         
         <div className="flex gap-2 w-full md:w-auto">
-          <button onClick={exportarExcel} className="flex-1 md:flex-none bg-bk-red hover:bg-red-700 px-3 py-2 rounded-lg font-bold text-xs md:text-sm transition-colors text-white uppercase">
+          <button onClick={exportarExcel} className="flex-1 md:flex-none bg-brand-red hover:bg-red-700 px-3 py-2 rounded-lg font-bold text-xs md:text-sm transition-colors text-white uppercase">
             📊 Excel
           </button>
           <button onClick={cargarDatos} className="flex-1 md:flex-none bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded-lg font-bold text-xs md:text-sm transition-colors border border-gray-700 uppercase">
@@ -101,17 +98,17 @@ export const DashboardView = () => {
         
         
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-bk-green text-center">
+          <div className="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-brand-green text-center">
             <span className="text-gray-400 font-bold uppercase text-xs">Ventas (Entregados)</span>
-            <div className="text-4xl font-black text-bk-green mt-1">${ingresosTotales}</div>
+            <div className="text-4xl font-black text-brand-green mt-1">${ingresosTotales}</div>
           </div>
           <div className="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-blue-500 text-center">
             <span className="text-gray-400 font-bold uppercase text-xs">Tickets Listos</span>
             <div className="text-4xl font-black text-gray-800 mt-1">{ticketsCompletados}</div>
           </div>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-bk-red text-center sm:col-span-2 md:col-span-1">
+          <div className="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-brand-red text-center sm:col-span-2 md:col-span-1">
             <span className="text-gray-400 font-bold uppercase text-xs">En Preparación</span>
-            <div className="text-4xl font-black text-bk-red mt-1">{ticketsEnProceso}</div>
+            <div className="text-4xl font-black text-brand-red mt-1">{ticketsEnProceso}</div>
           </div>
         </div>
 
@@ -150,7 +147,7 @@ export const DashboardView = () => {
                               {orden.estado}
                             </span>
                           </td>
-                          <td className="px-6 py-4 font-black text-bk-green">
+                          <td className="px-6 py-4 font-black text-brand-green">
                             ${orden.items?.reduce((sum, i) => sum + (i.precioUnitario * i.cantidad), 0) || 0}
                           </td>
                           <td className="px-6 py-4 text-xs text-gray-400">
@@ -166,14 +163,14 @@ export const DashboardView = () => {
                     {ordenes.slice().reverse().map(orden => (
                       <div key={orden.id} className="p-4 flex justify-between items-center active:bg-gray-50">
                         <div className="flex flex-col">
-                          <span className="font-black text-bk-brown">#{orden.numeroTicket}</span>
+                          <span className="font-black text-brand-brown">#{orden.numeroTicket}</span>
                           <span className="text-xs font-bold text-gray-500 uppercase">{orden.nombreCliente}</span>
                           <span className="text-[10px] text-gray-400 italic">
                             {orden.fechaCreacion ? new Date(orden.fechaCreacion).toLocaleTimeString() : '--:--'}
                           </span>
                         </div>
                         <div className="text-right">
-                          <div className="font-black text-bk-green">
+                          <div className="font-black text-brand-green">
                             ${orden.items?.reduce((sum, i) => sum + (i.precioUnitario * i.cantidad), 0) || 0}
                           </div>
                           <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded 
@@ -198,7 +195,7 @@ export const DashboardView = () => {
               </p>
               <button 
                 onClick={handleCierreCaja}
-                className="w-full bg-bk-brown hover:bg-black text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all shadow-md active:scale-95 text-sm"
+                className="w-full bg-brand-brown hover:bg-black text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all shadow-md active:scale-95 text-sm"
               >
                 🔒 Realizar Cierre
               </button>

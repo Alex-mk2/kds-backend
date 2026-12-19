@@ -82,7 +82,7 @@ export const PantallaClienteView = () => {
     <div className="min-h-screen bg-black flex flex-col font-sans overflow-hidden relative">
       
       {/* HEADER GIGANTE */}
-      <header className="bg-bk-brown py-4 px-8 shadow-2xl z-10 flex justify-between items-center border-b-8 border-bk-red">
+      <header className="bg-brand-brown py-4 px-8 shadow-2xl z-10 flex justify-between items-center border-b-8 border-brand-red">
         <h1 className="text-white text-4xl md:text-5xl font-black uppercase tracking-widest flex items-center gap-4">
           <span className="text-5xl">🍔</span> Pantalla de Turnos
         </h1>
@@ -93,11 +93,7 @@ export const PantallaClienteView = () => {
           className="cursor-pointer opacity-30 hover:opacity-100 transition-opacity"
           title="Volver al Selector"
         >
-          <img 
-            src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Burger_King_2020.svg/120px-Burger_King_2020.svg.png" 
-            alt="BK Logo" 
-            className="h-10 grayscale hover:grayscale-0"
-          />
+          <span role="img" aria-label="Logo" className="text-4xl leading-none">🍔</span>
         </div>
       </header>
 
@@ -106,7 +102,7 @@ export const PantallaClienteView = () => {
         
         {/* COLUMNA IZQUIERDA: EN PREPARACIÓN (Gris Oscuro / Rojo) */}
         <div className="w-1/2 bg-gray-900 border-r-4 border-gray-800 flex flex-col">
-          <div className="bg-bk-red py-4 shadow-md">
+          <div className="bg-brand-red py-4 shadow-md">
             <h2 className="text-center text-4xl font-black text-white uppercase tracking-widest drop-shadow-md">
               En Preparación
             </h2>
@@ -117,7 +113,7 @@ export const PantallaClienteView = () => {
               <p className="text-gray-600 text-3xl font-bold col-span-full text-center mt-10">Sin órdenes en cola</p>
             ) : (
               enPreparacion.map((orden) => (
-                <div key={orden.id} className="bg-gray-800 rounded-2xl p-4 border-l-8 border-bk-red flex flex-col items-center justify-center shadow-lg">
+                <div key={orden.id} className="bg-gray-800 rounded-2xl p-4 border-l-8 border-brand-red flex flex-col items-center justify-center shadow-lg">
                   <span className="text-5xl font-black text-white">#{orden.numeroTicket}</span>
                   <span className="text-xl font-bold text-gray-400 mt-2 uppercase truncate w-full text-center">{orden.nombreCliente}</span>
                 </div>
@@ -128,7 +124,7 @@ export const PantallaClienteView = () => {
 
         {/* COLUMNA DERECHA: LISTOS PARA RETIRAR (Verde Brillante) */}
         <div className="w-1/2 bg-gray-900 flex flex-col">
-          <div className="bg-bk-green py-4 shadow-md">
+          <div className="bg-brand-green py-4 shadow-md">
             <h2 className="text-center text-4xl font-black text-white uppercase tracking-widest drop-shadow-md">
               Listo para Retirar
             </h2>
@@ -139,10 +135,10 @@ export const PantallaClienteView = () => {
               <p className="text-gray-600 text-3xl font-bold col-span-full text-center mt-10">Esperando órdenes...</p>
             ) : (
               listos.map((orden) => (
-                <div key={orden.id} className="bg-white rounded-3xl p-6 border-8 border-bk-green flex items-center justify-between shadow-[0_0_30px_rgba(80,196,116,0.3)] animate-pulse-slow">
-                  <span className="text-8xl font-black text-bk-brown">#{orden.numeroTicket}</span>
+                <div key={orden.id} className="bg-white rounded-3xl p-6 border-8 border-brand-green flex items-center justify-between shadow-[0_0_30px_rgba(80,196,116,0.3)] animate-pulse-slow">
+                  <span className="text-8xl font-black text-brand-brown">#{orden.numeroTicket}</span>
                   <div className="flex flex-col items-end">
-                    <span className="text-4xl font-black text-bk-green uppercase">{orden.nombreCliente}</span>
+                    <span className="text-4xl font-black text-brand-green uppercase">{orden.nombreCliente}</span>
                     <span className="text-2xl font-bold text-gray-500 mt-1 uppercase">¡Acércate a la barra!</span>
                   </div>
                 </div>

@@ -31,7 +31,7 @@ export const Header = () => {
       destino: destino,
       items: [
         {
-          nombreProducto: 'Whopper Veggie',
+          nombreProducto: 'Hamburguesa Veggie',
           cantidad: 1,
           precioUnitario: 5990
         }
@@ -53,7 +53,7 @@ export const Header = () => {
     }
   };
   return (
-    <header className="bg-bk-brown px-5 py-3 flex justify-between items-center shadow-md z-50 relative">
+    <header className="bg-brand-brown px-5 py-3 flex justify-between items-center shadow-md z-50 relative">
       <div className="flex gap-2 items-center">
         <input 
           type="number" 
@@ -98,13 +98,13 @@ export const Header = () => {
         <div className="flex gap-1 bg-black/20 p-1 rounded-xl">
           <button 
             onClick={() => setDestino('COMEDOR')}
-            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown ${destino === 'COMEDOR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
+            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-brand-brown ${destino === 'COMEDOR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
           >
             COMEDOR
           </button>
           <button 
             onClick={() => setDestino('LLEVAR')}
-            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-bk-brown ${destino === 'LLEVAR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
+            className={`px-3 py-2 border-none rounded-md text-xs font-bold bg-white text-brand-brown ${destino === 'LLEVAR' ? 'opacity-100 scale-105' : 'opacity-60'} transition-all`}
           >
             LLEVAR
           </button>
@@ -113,7 +113,7 @@ export const Header = () => {
         
         <button 
           onClick={handleAñadir}
-          className="bg-bk-green text-white px-5 py-3 rounded-lg font-black tracking-wide hover:scale-105 transition-transform"
+          className="bg-brand-green text-white px-5 py-3 rounded-lg font-black tracking-wide hover:scale-105 transition-transform"
         >
           AÑADIR
         </button>
